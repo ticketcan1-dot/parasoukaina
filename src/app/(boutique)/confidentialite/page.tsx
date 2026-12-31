@@ -34,7 +34,7 @@ export default async function Page() {
               Écrivez-nous au <a href={lienWhatsApp(telephone, "Bonjour, je souhaite exercer mes droits sur mes données personnelles.")} target="_blank" rel="noopener" className="lien whitespace-nowrap">{telephone}</a> pour consulter, corriger ou faire supprimer vos informations.
             </p>
           ) : (
-            <p>Adressez-vous à la pharmacie pour consulter, corriger ou faire supprimer vos informations.</p>
+            <p>Adressez-vous à la parapharmacie pour consulter, corriger ou faire supprimer vos informations.</p>
           )}
         </section>
       </div>

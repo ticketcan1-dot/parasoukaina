@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ProduitCarte } from "@/lib/catalogue";
+import { IconeSuite } from "./icones";
 import { BoutonAjoutRapide } from "./panier/boutons";
 import { Prix } from "./prix";
 import { Visuel } from "./visuel";
@@ -35,12 +36,17 @@ function Article({ produit, prioritaire, Titre }: { produit: ProduitCarte; prior
             {produit.nom}
           </Link>
         </Titre>
-        <p className="text-xs text-doux">{produit.contenance}</p>
+        <p className="text-xs text-doux">{produit.tailles.length > 0 ? `${produit.tailles.length} tailles : ${produit.tailles.map((t) => t.contenance).join(", ")}` : produit.contenance}</p>
         <div className="mt-auto flex items-end justify-between gap-2 pt-2">
           {produit.disponible ? (
             <>
-              <Prix prix={produit.prix} ancienPrix={produit.ancienPrix} />
-              <BoutonAjoutRapide id={produit.id} nom={`${produit.marque} ${produit.nom}`} />
+              <Prix prix={produit.prix} ancienPrix={produit.ancienPrix} aPartirDe={produit.tailles.some((t) => t.disponible && t.prix > produit.prix)} />
+              {produit.tailles.length > 0 ? (
+                // La carte entière mène à la fiche, où l'on choisit sa taille.
+                <span aria-hidden="true" className="-mr-1 inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-tablette bg-white text-vert group-hover:border-vert"><IconeSuite /></span>
+              ) : (
+                <BoutonAjoutRapide id={produit.id} nom={`${produit.marque} ${produit.nom}`} />
+              )}
             </>
           ) : (
             <p className="flex min-h-11 items-center text-sm font-bold text-doux">Épuisé</p>

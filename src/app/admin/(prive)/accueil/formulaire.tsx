@@ -33,11 +33,11 @@ export function FormulaireAccueil({ titre, texte, photo: actuelle }: { titre: st
       <Texte nom="titreAccueil" libelle="Titre" maxLength={80} defaultValue={titre} erreur={erreurs.titreAccueil} />
       <TexteLong nom="texteAccueil" libelle="Texte sous le titre" maxLength={240} defaultValue={texte} erreur={erreurs.texteAccueil} />
       <div>
-        <p className="text-sm font-bold">Photo de la pharmacie</p>
+        <p className="text-sm font-bold">Photo de la parapharmacie</p>
         <p className="text-xs text-doux">Façade ou comptoir, en largeur. Affichée avec votre adresse et vos horaires.</p>
         {adresse && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={adresse} alt="Photo de la pharmacie" className="mt-2 aspect-[3/2] w-full max-w-md object-cover" />
+          <img src={adresse} alt="Photo de la parapharmacie" className="mt-2 aspect-[3/2] w-full max-w-md object-cover" />
         )}
         <div className="mt-3 flex flex-wrap items-center gap-x-5">
           <label className="bouton bouton-clair min-h-11 cursor-pointer px-4 text-sm focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-vert">

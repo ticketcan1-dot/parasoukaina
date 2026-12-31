@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useId, useMemo, useRef, useState } from "react";
 import { formaterPrix } from "@/lib/prix";
 import { chercher } from "@/lib/recherche";
+import { unParProduit } from "@/lib/tailles";
 import { IconeRecherche } from "./icones";
 import { useCatalogue } from "./panier/catalogue-client";
 import { Visuel } from "./visuel";
@@ -19,7 +20,7 @@ export function Recherche({ className = "" }: { className?: string }) {
   const [actif, setActif] = useState(false);
   const [ouvert, setOuvert] = useState(false);
   const { produits } = useCatalogue(actif);
-  const resultats = useMemo(() => (produits ? chercher(produits, texte) : []), [produits, texte]);
+  const resultats = useMemo(() => (produits ? unParProduit(chercher(produits, texte)) : []), [produits, texte]);
   const visible = ouvert && texte.trim().length >= 2 && produits !== null;
   const adresse = `/recherche?q=${encodeURIComponent(texte.trim())}`;
   const fermer = () => {

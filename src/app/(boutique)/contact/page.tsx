@@ -7,7 +7,7 @@ import { lienWhatsApp, normaliserTelephone } from "@/lib/whatsapp";
 
 export const metadata: Metadata = {
   title: "Contact et commandes",
-  description: "Joindre la pharmacie Nabd El Atlas, commander, choisir la livraison ou le retrait.",
+  description: "Joindre la parapharmacie Nabd El Atlas, commander, choisir la livraison ou le retrait.",
   alternates: { canonical: "/contact" },
 };
 
@@ -17,10 +17,10 @@ export default async function Page() {
   const frais = r.fraisLivraison === null ? "Les frais sont confirmés avec vous avant l’envoi." : `Les frais sont de ${formaterPrix(r.fraisLivraison)}${r.livraisonGratuiteDes ? `, offerts dès ${formaterPrix(r.livraisonGratuiteDes)} d’achat` : ""}.`;
   const questions = [
     ["Comment passer commande ?", "Ajoutez vos produits au panier, indiquez votre nom et votre numéro, puis validez. Aucun compte n’est nécessaire."],
-    ["Quand ma commande est-elle confirmée ?", "La pharmacie vous contacte au numéro indiqué pour confirmer les produits et le jour."],
+    ["Quand ma commande est-elle confirmée ?", "La parapharmacie vous contacte au numéro indiqué pour confirmer les produits et le jour."],
     ["Comment payer ?", "Le site ne prend aucun paiement. Vous payez à la réception de votre commande."],
-    ["Puis-je être livré ?", r.livraisonActive ? `Oui, choisissez « Livraison » dans le panier. ${frais} ${r.infoLivraison}` : "Les commandes sont à retirer à la pharmacie."],
-    ["Vendez-vous des médicaments sur le site ?", "Non. Le site propose uniquement de la parapharmacie. Pour un médicament ou une ordonnance, venez à la pharmacie."],
+    ["Puis-je être livré ?", r.livraisonActive ? `Oui, choisissez « Livraison » dans le panier. ${frais} ${r.infoLivraison}` : "Les commandes sont à retirer à la parapharmacie."],
+    ["Vendez-vous des médicaments sur le site ?", "Non. Le site propose uniquement de la parapharmacie. Pour un médicament ou une ordonnance, venez à la parapharmacie."],
   ];
   return (
     <div className="conteneur">
@@ -36,7 +36,7 @@ export default async function Page() {
               <p className="mt-4">Téléphone : <a href={`tel:+${normaliserTelephone(r.telephone)}`} className="lien whitespace-nowrap">{r.telephone}</a></p>
             </>
           ) : (
-            <p className="mt-3">Passez commande sur le site : la pharmacie vous rappelle au numéro que vous indiquez.</p>
+            <p className="mt-3">Passez commande sur le site : la parapharmacie vous rappelle au numéro que vous indiquez.</p>
           )}
           {r.adresse && <><h3 className="mt-6 text-base">Adresse</h3><p className="whitespace-pre-line">{r.adresse}</p></>}
           {r.horaires && <><h3 className="mt-6 text-base">Horaires</h3><p className="whitespace-pre-line">{r.horaires}</p></>}

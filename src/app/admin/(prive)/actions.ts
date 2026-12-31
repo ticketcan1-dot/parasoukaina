@@ -16,6 +16,7 @@ import { exigerAdmin } from "@/lib/session";
 import { lire } from "@/lib/supabase";
 import { normaliserTelephone } from "@/lib/whatsapp";
 import { lireReglages } from "./donnees";
+import { articlesDuProduit } from "./produits/donnees";
 
 export type Reponse = { ok: true } | { ok: false; erreurs: Record<string, string> };
 type Photo = { grande: string; vignette: string };
@@ -24,7 +25,7 @@ const refus = (champ: string, message: string): Reponse => ({ ok: false, erreurs
 
 function erreursDe(erreur: z.ZodError): Reponse {
   const erreurs: Record<string, string> = {};
-  for (const { path, message } of erreur.issues) erreurs[String(path[0])] ??= message;
+  for (const { path, message } of erreur.issues) erreurs[path.join(".").replace(/\.(grande|vignette)$/, "")] ??= message;
   return { ok: false, erreurs };
 }
 
@@ -108,40 +109,56 @@ export async function reglerProduit(
   return { ok: true };
 }
 
-export async function enregistrerProduit(id: number | null, saisie: SaisieProduit): Promise<Reponse> {
+/** Enregistre un produit et toutes ses tailles. `avant` : les articles que le formulaire avait chargés. */
+export async function enregistrerProduit(avant: number[], saisie: SaisieProduit): Promise<Reponse> {
   const base = await exigerAdmin();
   const lecture = schemaProduit.safeParse(saisie);
   if (!lecture.success) return erreursDe(lecture.error);
-  const { photo, rayonId, sousRayon, ancienPrix, ...reste } = lecture.data;
+  const { tailles, rayonId, sousRayon, ...commun } = lecture.data;
+  const connus = z.array(z.number().int().positive()).max(100).parse(avant);
 
   const rayon = await lire(base.from("rayons").select("sous_rayons").eq("id", rayonId).maybeSingle<{ sous_rayons: string[] }>());
   if (!rayon) return refus("rayonId", "Choisissez un rayon.");
-  const imageId = photo ? await garderPhoto(base, photo) : photo;
-  const ligne = {
-    ...reste,
-    rayon_id: rayonId,
-    sous_rayon: sousRayon && rayon.sous_rayons.includes(sousRayon) ? sousRayon : null,
-    ancien_prix: ancienPrix,
-    ...(imageId !== undefined && { image_id: imageId }),
-  };
-  if (id === null) {
-    const slug = await adresseLibre(base, slugifier(`${reste.marque} ${reste.nom} ${reste.contenance}`) || "produit");
-    await faire(base.from("produits").insert({ ...ligne, slug }));
-  } else {
-    // L'adresse de la fiche ne change pas : les liens déjà partagés restent valables.
-    const avant = await lire(base.from("produits").select("image_id").eq("id", entier(id)).maybeSingle<{ image_id: string | null }>());
-    if (!avant) return refus("nom", "Ce produit a été supprimé entre-temps.");
-    await faire(base.from("produits").update({ ...ligne, modifie_le: new Date().toISOString() }).eq("id", id));
-    if (imageId !== undefined && avant.image_id !== imageId) await retirerPhotoInutile(base, avant.image_id);
+  if ((await articlesDuProduit(base, commun)).some((id) => !connus.includes(id))) {
+    return refus("nom", "Un produit de cette marque porte déjà ce nom. Ouvrez-le pour lui ajouter une taille.");
   }
+  type Ancien = { id: number; image_id: string | null };
+  const anciens = connus.length === 0 ? [] : await lire(base.from("produits").select("id, image_id").in("id", connus).overrideTypes<Ancien[], { merge: false }>());
+  if (tailles.some((t) => t.id !== null && !anciens.some((a) => a.id === t.id))) return refus("nom", "Ce produit a été modifié ou supprimé entre-temps. Rechargez la page.");
+
+  const partage = { ...commun, rayon_id: rayonId, sous_rayon: sousRayon && rayon.sous_rayons.includes(sousRayon) ? sousRayon : null };
+  const liberees: (string | null)[] = [];
+  for (const { id, photo, ancienPrix, stock, ...taille } of tailles) {
+    const imageId = photo ? await garderPhoto(base, photo) : photo;
+    const ligne = {
+      ...partage, ...taille, ancien_prix: ancienPrix,
+      ...(stock !== undefined && { stock }),
+      ...(imageId !== undefined && { image_id: imageId }),
+    };
+    if (id === null) {
+      const slug = await adresseLibre(base, slugifier(`${commun.marque} ${commun.nom} ${taille.contenance}`) || "produit");
+      await faire(base.from("produits").insert({ ...ligne, slug }));
+    } else {
+      // L'adresse de la fiche ne change pas : les liens déjà partagés restent valables.
+      await faire(base.from("produits").update({ ...ligne, modifie_le: new Date().toISOString() }).eq("id", id));
+      if (imageId !== undefined) liberees.push(anciens.find((a) => a.id === id)!.image_id);
+    }
+  }
+  const retirees = anciens.filter((a) => !tailles.some((t) => t.id === a.id));
+  if (retirees.length > 0) {
+    await faire(base.from("produits").delete().in("id", retirees.map((r) => r.id)));
+    liberees.push(...retirees.map((r) => r.image_id));
+  }
+  for (const image of new Set(liberees)) await retirerPhotoInutile(base, image);
   updateTag(ETIQUETTE.catalogue);
   redirect("/admin/produits");
 }
 
-export async function supprimerProduit(id: number) {
+/** Supprime un produit, toutes tailles comprises. */
+export async function supprimerProduit(ids: number[]) {
   const base = await exigerAdmin();
-  const [supprime] = await lire(base.from("produits").delete().eq("id", entier(id)).select("image_id").overrideTypes<{ image_id: string | null }[], { merge: false }>());
-  await retirerPhotoInutile(base, supprime?.image_id ?? null);
+  const supprimes = await lire(base.from("produits").delete().in("id", z.array(z.number().int().positive()).min(1).max(100).parse(ids)).select("image_id").overrideTypes<{ image_id: string | null }[], { merge: false }>());
+  for (const image of new Set(supprimes.map((p) => p.image_id))) await retirerPhotoInutile(base, image);
   updateTag(ETIQUETTE.catalogue);
   redirect("/admin/produits");
 }
@@ -244,7 +261,7 @@ const schemaReglages = z.object({
   adresse: z.string().trim().max(300),
   horaires: z.string().trim().max(500),
   lienMaps: lien,
-  bandeau: z.string().trim().max(120, "120 caractères au maximum."),
+  bandeau: z.string().transform((v) => v.split("\n").map((l) => l.trim()).filter(Boolean).join("\n")).pipe(z.string().max(400, "400 caractères au maximum.")),
   livraisonActive: z.boolean(),
   fraisLivraison: montant,
   livraisonGratuiteDes: montant,

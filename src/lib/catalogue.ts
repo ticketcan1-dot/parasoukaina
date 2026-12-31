@@ -3,6 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { PRODUITS_DEMO, RAYONS_DEMO } from "@/db/demo";
 import { slugifier } from "./recherche";
 import { REGLAGES_PAR_DEFAUT, type Reglages } from "./reglages";
+import { avecTailles, unParProduit, type Taille } from "./tailles";
 import { baseConfiguree, clientPublic, lire, lireTout, tablesAbsentes } from "./supabase";
 
 /**
@@ -51,12 +52,14 @@ export type ProduitCarte = {
   forme: string;
   teinte: string;
   imageId: string | null;
+  /** Toutes les tailles du produit, de la plus petite à la plus grande. Vide s'il n'y en a qu'une. */
+  tailles: Taille[];
 };
 
 const COLONNES_CARTE =
   "id, slug, nom, marque, contenance, sousRayon:sous_rayon, besoins, prix, ancienPrix:ancien_prix, disponible, stock, vedette, forme, teinte, imageId:image_id, rayons!inner(nom, slug)";
 
-type LigneCarte = Omit<ProduitCarte, "rayon" | "rayonSlug"> & { rayons: { nom: string; slug: string } };
+type LigneCarte = Omit<ProduitCarte, "rayon" | "rayonSlug" | "tailles"> & { rayons: { nom: string; slug: string } };
 const enCarte = <L extends LigneCarte>({ rayons, ...p }: L) => ({ ...p, rayon: rayons.nom, rayonSlug: rayons.slug });
 
 export type Rayon = { id: number; slug: string; nom: string; description: string; sousRayons: string[]; position: number };
@@ -88,7 +91,7 @@ export async function getRayons(): Promise<Rayon[]> {
   );
 }
 
-/** Tout le catalogue visible, dans l'ordre d'affichage : en stock, mis en avant, puis par marque et par nom. */
+/** Tous les articles visibles, une ligne par taille, dans l'ordre d'affichage : en stock, mis en avant, puis par marque, par nom et par prix. */
 async function getCatalogue(): Promise<ProduitCarte[]> {
   "use cache";
   cacheTag(ETIQUETTE.catalogue);
@@ -96,16 +99,16 @@ async function getCatalogue(): Promise<ProduitCarte[]> {
     async () => {
       const lignes = await lireTout<LigneCarte>((de, a) =>
         clientPublic().from("produits").select(COLONNES_CARTE).eq("publie", true)
-          .order("disponible", { ascending: false }).order("vedette", { ascending: false }).order("marque").order("nom").order("id")
+          .order("disponible", { ascending: false }).order("vedette", { ascending: false }).order("marque").order("nom").order("prix").order("id")
           .range(de, a).overrideTypes<LigneCarte[], { merge: false }>(),
       );
-      return lignes.map(enCarte);
+      return avecTailles(lignes.map(enCarte));
     },
     () =>
-      [...demo]
-        .sort((a, b) => Number(b.disponible) - Number(a.disponible) || Number(b.vedette) - Number(a.vedette) || a.marque.localeCompare(b.marque) || a.nom.localeCompare(b.nom))
+      avecTailles([...demo]
+        .sort((a, b) => Number(b.disponible) - Number(a.disponible) || Number(b.vedette) - Number(a.vedette) || a.marque.localeCompare(b.marque) || a.nom.localeCompare(b.nom) || a.prix - b.prix)
         // La liste n'a pas besoin des textes de la fiche.
-        .map((p) => ({ id: p.id, slug: p.slug, nom: p.nom, marque: p.marque, contenance: p.contenance, rayon: p.rayon, rayonSlug: p.rayonSlug, sousRayon: p.sousRayon, besoins: p.besoins, prix: p.prix, ancienPrix: p.ancienPrix, disponible: p.disponible, stock: p.stock, vedette: p.vedette, forme: p.forme, teinte: p.teinte, imageId: p.imageId })),
+        .map((p) => ({ id: p.id, slug: p.slug, nom: p.nom, marque: p.marque, contenance: p.contenance, rayon: p.rayon, rayonSlug: p.rayonSlug, sousRayon: p.sousRayon, besoins: p.besoins, prix: p.prix, ancienPrix: p.ancienPrix, disponible: p.disponible, stock: p.stock, vedette: p.vedette, forme: p.forme, teinte: p.teinte, imageId: p.imageId }))),
   );
 }
 
@@ -116,6 +119,10 @@ type Filtre =
   | { type: "rayon"; slug: string }
   | { type: "besoin"; slug: string };
 
+/** Tous les articles, une ligne par taille : pour le panier et la recherche. */
+export const getArticles = () => getCatalogue();
+
+/** Une carte par produit, quel que soit son nombre de tailles. */
 export async function getProduits(filtre: Filtre): Promise<ProduitCarte[]> {
   const tous = await getCatalogue();
   const liste =
@@ -124,12 +131,20 @@ export async function getProduits(filtre: Filtre): Promise<ProduitCarte[]> {
     : filtre.type === "rayon" ? tous.filter((p) => p.rayonSlug === filtre.slug)
     : filtre.type === "besoin" ? tous.filter((p) => p.besoins.includes(filtre.slug))
     : tous;
-  return "limite" in filtre && filtre.limite ? liste.slice(0, filtre.limite) : liste;
+  const produits = unParProduit(liste);
+  return "limite" in filtre && filtre.limite ? produits.slice(0, filtre.limite) : produits;
 }
 
 export type ProduitFiche = ProduitCarte & { resume: string; description: string; utilisation: string };
 
 export async function getProduit(slug: string): Promise<ProduitFiche | null> {
+  const [fiche, tous] = await Promise.all([lireFiche(slug), getCatalogue()]);
+  if (!fiche) return null;
+  const carte = tous.find((p) => p.id === fiche.id);
+  return { ...fiche, imageId: carte?.imageId ?? fiche.imageId, tailles: carte?.tailles ?? [] };
+}
+
+async function lireFiche(slug: string): Promise<Omit<ProduitFiche, "tailles"> | null> {
   "use cache";
   cacheTag(ETIQUETTE.catalogue);
   return ouDemo(
@@ -145,19 +160,20 @@ export async function getProduit(slug: string): Promise<ProduitFiche | null> {
 }
 
 /** Même sous-rayon d'abord, puis le reste du rayon. */
-export async function getProduitsProches(id: number, rayonSlug: string, sousRayon: string | null) {
-  const voisins = (await getCatalogue()).filter((p) => p.disponible && p.rayonSlug === rayonSlug && p.id !== id);
+export async function getProduitsProches({ id, tailles, rayonSlug, sousRayon }: ProduitCarte) {
+  const memes = new Set([id, ...tailles.map((t) => t.id)]);
+  const voisins = unParProduit((await getCatalogue()).filter((p) => p.disponible && p.rayonSlug === rayonSlug && !memes.has(p.id)));
   return [...voisins.filter((p) => p.sousRayon === sousRayon), ...voisins.filter((p) => p.sousRayon !== sousRayon)].slice(0, 4);
 }
 
 export async function getMarques() {
   const totaux = new Map<string, number>();
-  for (const { marque } of await getCatalogue()) totaux.set(marque, (totaux.get(marque) ?? 0) + 1);
+  for (const { marque } of unParProduit(await getCatalogue())) totaux.set(marque, (totaux.get(marque) ?? 0) + 1);
   return [...totaux].map(([nom, total]) => ({ nom, total, slug: slugifier(nom) })).sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
 }
 
 export async function getProduitsMarque(slug: string) {
-  const produits = (await getCatalogue()).filter((p) => slugifier(p.marque) === slug);
+  const produits = unParProduit((await getCatalogue()).filter((p) => slugifier(p.marque) === slug));
   return produits.length > 0 ? { nom: produits[0].marque, produits } : null;
 }
 

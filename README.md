@@ -1,4 +1,4 @@
-# Pharmacie Nabd El Atlas (صيدلية نبض الأطلس)
+# Parapharmacie Nabd El Atlas (بارافارماسي نبض الأطلس)
 
 Boutique de parapharmacie en ligne et espace de gestion. Next.js, TypeScript, Tailwind CSS, Supabase.
 
@@ -17,6 +17,10 @@ Tant que l'étape 1 n'est pas faite, le site affiche un catalogue d'exemple et l
 - **Commandes** : état, date de livraison, frais, note interne, réponse par WhatsApp, recherche. Annuler une commande remet ses produits en stock.
 - **Livraisons** : calendrier du mois, commandes en retard ou sans date.
 - **Produits, Rayons, Clients, Accueil, Réglages.** La cloche signale chaque nouvelle commande, avec un son.
+
+**Tailles.** Sur la fiche d'un produit, *Ajouter une taille* crée une variante (200 ml, 400 ml…) avec son prix, sa quantité et sa photo. En base, chaque taille est une ligne de `produits` ; même marque et même nom = un seul produit sur le site.
+
+**Bannière défilante.** Dans *Réglages*, une ligne par message. Les promotions en cours s'y ajoutent toutes seules.
 
 Un stock laissé vide n'est pas suivi : le produit reste en vente jusqu'à ce que vous le passiez en « Épuisé ».
 

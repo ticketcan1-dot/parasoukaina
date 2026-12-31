@@ -26,6 +26,9 @@ export const IconeFermer = ({ className = "size-6" }: Props) => (
 export const IconePlus = ({ className = "size-5" }: Props) => (
   <svg {...trait} strokeWidth={2} className={className}><path d="M12 5v14M5 12h14" /></svg>
 );
+export const IconeSuite = ({ className = "size-5" }: Props) => (
+  <svg {...trait} className={className}><path d="m9 5 7 7-7 7" /></svg>
+);
 export const IconeMoins = ({ className = "size-5" }: Props) => (
   <svg {...trait} strokeWidth={2} className={className}><path d="M5 12h14" /></svg>
 );

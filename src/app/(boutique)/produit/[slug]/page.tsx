@@ -38,7 +38,7 @@ export default async function Page({ params }: Props) {
   const { slug } = await params;
   const produit = (await getProduit(slug)) ?? notFound();
   const [proches, reglages] = await Promise.all([
-    getProduitsProches(produit.id, produit.rayonSlug, produit.sousRayon),
+    getProduitsProches(produit),
     getReglages(),
   ]);
   const frais = reglages.fraisLivraison ? ` à ${formaterPrix(reglages.fraisLivraison)}${reglages.livraisonGratuiteDes ? `, offerte dès ${formaterPrix(reglages.livraisonGratuiteDes)}` : ""}` : "";
@@ -81,14 +81,35 @@ export default async function Page({ params }: Props) {
         <div className="lg:pt-6">
           <Link href={`/marque/${slugifier(produit.marque)}`} className="font-bold text-doux underline-offset-4 hover:underline">{produit.marque}</Link>
           <h1 className="mt-1 text-2xl">{produit.nom}</h1>
-          <p className="mt-1 text-doux">{produit.contenance}</p>
+          {produit.tailles.length === 0 && <p className="mt-1 text-doux">{produit.contenance}</p>}
           <p className="mt-4 max-w-[52ch]">{produit.resume}</p>
+          {produit.tailles.length > 0 && (
+            <nav aria-labelledby="titre-tailles" className="mt-6">
+              <h2 id="titre-tailles" className="text-sm font-bold">Taille : <span className="font-normal">{produit.contenance}</span></h2>
+              <ul className="mt-2 flex flex-wrap gap-2">
+                {produit.tailles.map((t) => (
+                  <li key={t.id}>
+                    <Link
+                      href={`/produit/${t.slug}`}
+                      replace
+                      scroll={false}
+                      aria-current={t.id === produit.id ? "true" : undefined}
+                      className={`block min-h-11 rounded-lg border px-4 py-2 text-sm leading-tight ${t.id === produit.id ? "border-vert bg-brume outline outline-vert" : "border-[#9fb1a2] hover:border-vert"}`}
+                    >
+                      <span className={`block font-bold ${t.disponible ? "" : "text-doux line-through"}`}>{t.contenance}</span>
+                      <span className="block text-xs text-doux">{t.disponible ? formaterPrix(t.prix) : "Épuisé"}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
           <div className="mt-6"><Prix prix={produit.prix} ancienPrix={produit.ancienPrix} grand /></div>
           <div className="mt-5 max-w-md">
             {produit.disponible ? (
               <>
                 {produit.stock !== null && produit.stock <= STOCK_BAS && <p className="mb-3 text-sm font-bold text-or">Plus que {produit.stock} en stock</p>}
-                <AjoutProduit id={produit.id} nom={produit.nom} max={produit.stock} />
+                <AjoutProduit key={produit.id} id={produit.id} nom={produit.nom} max={produit.stock} />
               </>
             ) : (
               <p className="rounded-lg bg-brume p-4 font-bold">Ce produit est épuisé pour le moment.</p>
@@ -99,7 +120,7 @@ export default async function Page({ params }: Props) {
               </a>
             )}
             <p className="mt-4 text-sm text-doux">
-              {reglages.livraisonActive ? `Livraison${frais} ou retrait à la pharmacie. Paiement à la réception.` : "Retrait à la pharmacie, paiement sur place."}
+              {reglages.livraisonActive ? `Livraison${frais} ou retrait à la parapharmacie. Paiement à la réception.` : "Retrait à la parapharmacie, paiement sur place."}
             </p>
           </div>
           {produit.description && (

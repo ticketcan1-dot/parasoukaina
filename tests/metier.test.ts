@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { avecTailles, parTaille, unParProduit } from "@/lib/tailles";
 import { formaterPrix, lirePrix, remise } from "@/lib/prix";
 import { chercher, normaliser, slugifier } from "@/lib/recherche";
 import { lienWhatsApp, messageCommande, normaliserTelephone } from "@/lib/whatsapp";
@@ -104,7 +105,7 @@ describe("whatsapp", () => {
       reference: "NA-1", nom: "Ali", telephone: "0612345678", mode: "retrait",
       lignes: [{ nom: "X", marque: "Y", prix: 100, quantite: 1 }],
     });
-    expect(message).toContain("Retrait à la pharmacie");
+    expect(message).toContain("Retrait à la parapharmacie");
     expect(message).not.toContain("Livraison :");
   });
   it("ne fabrique pas de lien sans numéro", () => {
@@ -176,28 +177,56 @@ describe("sous-rayons", () => {
 });
 
 describe("fiche produit", () => {
-  const fiche = {
-    nom: "Baume", marque: "Avène", contenance: "40 ml", rayonId: "1", sousRayon: "", besoins: ["peau-seche", "inconnu"],
-    prix: "115", ancienPrix: "", disponible: true, stock: "", publie: true, vedette: false,
-    resume: "", description: "", utilisation: "", forme: "tube", teinte: "vert",
-  };
-  it("convertit la saisie", () => {
-    const p = schemaProduit.parse(fiche);
-    expect(p).toMatchObject({ prix: 11500, ancienPrix: null, rayonId: 1, sousRayon: null, besoins: ["peau-seche"] });
+  const taille = { id: null, contenance: "40 ml", prix: "115", ancienPrix: "", disponible: true, stock: "" };
+  const fiche = (...tailles: object[]) => ({
+    nom: "Baume", marque: "Avène", rayonId: "1", sousRayon: "", besoins: ["peau-seche", "inconnu"], publie: true, vedette: false,
+    resume: "", description: "", utilisation: "", forme: "tube", teinte: "vert", tailles: tailles.map((t) => ({ ...taille, ...t })),
   });
-  it("lit la quantité en stock, vide si elle n'est pas suivie", () => {
-    expect(schemaProduit.parse(fiche).stock).toBeNull();
-    expect(schemaProduit.parse({ ...fiche, stock: "0" }).stock).toBe(0);
-    expect(schemaProduit.safeParse({ ...fiche, stock: "-3" }).success).toBe(false);
+  const valide = (...tailles: object[]) => schemaProduit.safeParse(fiche(...tailles)).success;
+  const lue = (t: object) => schemaProduit.parse(fiche(t)).tailles[0];
+  it("convertit la saisie", () => {
+    expect(schemaProduit.parse(fiche({}))).toMatchObject({ rayonId: 1, sousRayon: null, besoins: ["peau-seche"], tailles: [{ prix: 11500, ancienPrix: null }] });
+  });
+  it("lit la quantité en stock : vide si elle n'est pas suivie, absente si elle n'a pas changé", () => {
+    expect(lue({}).stock).toBeNull();
+    expect(lue({ stock: "0" }).stock).toBe(0);
+    expect(lue({ stock: undefined }).stock).toBeUndefined();
+    expect(valide({ stock: "-3" })).toBe(false);
   });
   it("refuse un ancien prix plus bas et un prix vide", () => {
-    expect(schemaProduit.safeParse({ ...fiche, ancienPrix: "100" }).success).toBe(false);
-    expect(schemaProduit.safeParse({ ...fiche, prix: "" }).success).toBe(false);
+    expect(valide({ ancienPrix: "100" })).toBe(false);
+    expect(valide({ prix: "" })).toBe(false);
   });
   it("n'accepte que de vraies images en guise de photo", () => {
     const svg = "data:image/svg+xml;base64,PHN2Zz4=";
     const webp = "data:image/webp;base64,UklGRg==";
-    expect(schemaProduit.safeParse({ ...fiche, photo: { grande: svg, vignette: svg } }).success).toBe(false);
-    expect(schemaProduit.safeParse({ ...fiche, photo: { grande: webp, vignette: webp } }).success).toBe(true);
+    expect(valide({ photo: { grande: svg, vignette: svg } })).toBe(false);
+    expect(valide({ photo: { grande: webp, vignette: webp } })).toBe(true);
+  });
+  it("accepte plusieurs tailles au même prix, mais chacune nommée et une seule fois", () => {
+    expect(valide({}, { contenance: "100 ml" })).toBe(true);
+    expect(valide({ contenance: "" })).toBe(true);
+    expect(valide({}, { contenance: "" })).toBe(false);
+    expect(valide({}, { contenance: "40 ML" })).toBe(false);
+    expect(valide()).toBe(false);
+  });
+});
+
+describe("tailles", () => {
+  const article = (id: number, nom: string, contenance: string, prix: number, imageId: string | null = null) =>
+    ({ id, slug: `a${id}`, marque: "CeraVe", nom, contenance, prix, ancienPrix: null, disponible: true, stock: null, imageId });
+  const liste = avecTailles([article(1, "Baume", "1 L", 300), article(2, "Baume", "50 ml", 55, "photo"), article(3, "baume ", "177 ml", 91), article(4, "Lait", "236 ml", 117)]);
+  it("regroupe les articles de même marque et de même nom, du plus petit au plus grand", () => {
+    expect(liste[0].tailles.map((t) => t.contenance)).toEqual(["50 ml", "177 ml", "1 L"]);
+    expect(liste[3].tailles).toEqual([]);
+  });
+  it("prête la photo d'une autre taille", () => {
+    expect(liste.map((a) => a.imageId)).toEqual(["photo", "photo", "photo", null]);
+  });
+  it("ne montre qu'une carte par produit", () => {
+    expect(unParProduit(liste).map((a) => a.id)).toEqual([1, 4]);
+  });
+  it("range les tailles sans nombre à la fin", () => {
+    expect(["Grand", "1,5 L", "200 ml"].map((contenance) => ({ contenance })).sort(parTaille).map((t) => t.contenance)).toEqual(["200 ml", "1,5 L", "Grand"]);
   });
 });

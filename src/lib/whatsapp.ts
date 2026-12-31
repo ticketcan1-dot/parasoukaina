@@ -42,13 +42,13 @@ export function messageCommande(c: ResumeCommande): string {
     `Téléphone : ${c.telephone}`,
     c.mode === "livraison"
       ? `Adresse : ${[c.adresse, c.ville].filter(Boolean).join(", ")}`
-      : "Retrait à la pharmacie",
+      : "Retrait à la parapharmacie",
   ];
   if (c.note) lignes.push(`Remarque : ${c.note}`);
   return lignes.join("\n");
 }
 
-/** Vide si la pharmacie n'a pas encore indiqué son numéro : le bouton n'est alors pas affiché. */
+/** Vide si la parapharmacie n'a pas encore indiqué son numéro : le bouton n'est alors pas affiché. */
 export function lienWhatsApp(telephone: string, message?: string): string {
   if (!normaliserTelephone(telephone)) return "";
   const base = `https://wa.me/${normaliserTelephone(telephone)}`;

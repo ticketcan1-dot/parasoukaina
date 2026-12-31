@@ -7,11 +7,12 @@ import { EntetePage } from "@/components/entete-page";
 import { ListeFiltrable } from "@/components/liste-filtrable";
 import { useCatalogue } from "@/components/panier/catalogue-client";
 import { chercher } from "@/lib/recherche";
+import { unParProduit } from "@/lib/tailles";
 
 export function Resultats({ rayons }: { rayons: string[] }) {
   const requete = (useSearchParams().get("q") ?? "").trim();
   const { produits, erreur, reessayer } = useCatalogue(true);
-  const resultats = useMemo(() => (produits ? chercher(produits, requete) : null), [produits, requete]);
+  const resultats = useMemo(() => (produits ? unParProduit(chercher(produits, requete)) : null), [produits, requete]);
   return (
     <>
       <EntetePage titre={requete ? `Résultats pour « ${requete} »` : "Recherche"} />

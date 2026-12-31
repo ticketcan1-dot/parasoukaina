@@ -28,7 +28,7 @@ export function Finaliser() {
     return (
       <div className="max-w-xl">
         <h1 className="text-2xl lg:text-3xl">Il reste une étape : envoyez votre commande</h1>
-        <p className="mt-4">Le message est déjà écrit. Appuyez sur le bouton, puis sur « Envoyer » dans WhatsApp. La pharmacie vous répond pour confirmer.</p>
+        <p className="mt-4">Le message est déjà écrit. Appuyez sur le bouton, puis sur « Envoyer » dans WhatsApp. La parapharmacie vous répond pour confirmer.</p>
         {boutonWhatsApp}
       </div>
     );
@@ -37,7 +37,7 @@ export function Finaliser() {
     <div className="max-w-xl">
       <h1 className="text-2xl lg:text-3xl">Merci, votre commande est enregistrée</h1>
       <p lang="ar" dir="rtl" className="mt-2 text-left font-arabe text-lg font-bold text-vert">شكراً، تم تسجيل طلبكم</p>
-      <p className="mt-4">La pharmacie vous appelle pour confirmer les produits et le jour {mode === "livraison" ? "de la livraison" : "du retrait"}. Vous payez à la réception.</p>
+      <p className="mt-4">La parapharmacie vous appelle pour confirmer les produits et le jour {mode === "livraison" ? "de la livraison" : "du retrait"}. Vous payez à la réception.</p>
       <dl className="mt-6 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 border-y border-trait py-4">
         <dt className="text-doux">Référence</dt>
         <dd className="font-bold">{reference}</dd>

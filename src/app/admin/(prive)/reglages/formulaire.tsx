@@ -45,14 +45,14 @@ export function FormulaireReglages({ reglages: r }: { reglages: Reglages }) {
       <Texte nom="instagram" libelle="Instagram" type="url" placeholder="https://www.instagram.com/…" defaultValue={r.instagram} erreur={erreurs.instagram} />
       <Texte nom="facebook" libelle="Facebook" type="url" placeholder="https://www.facebook.com/…" defaultValue={r.facebook} erreur={erreurs.facebook} />
       <h2 className={titre}>Livraison</h2>
-      <Case nom="livraisonActive" libelle="Proposer la livraison" aide="Sinon, seul le retrait à la pharmacie est proposé." defaultChecked={r.livraisonActive} />
+      <Case nom="livraisonActive" libelle="Proposer la livraison" aide="Sinon, seul le retrait à la parapharmacie est proposé." defaultChecked={r.livraisonActive} />
       <div className="grid gap-5 sm:grid-cols-2">
         <Texte nom="fraisLivraison" libelle="Frais de livraison (DH)" aide="Vide : « à confirmer »." inputMode="decimal" defaultValue={enSaisie(r.fraisLivraison)} erreur={erreurs.fraisLivraison} />
         <Texte nom="livraisonGratuiteDes" libelle="Livraison offerte dès (DH)" aide="Vide : jamais offerte." inputMode="decimal" defaultValue={enSaisie(r.livraisonGratuiteDes)} erreur={erreurs.livraisonGratuiteDes} />
       </div>
       <TexteLong nom="infoLivraison" libelle="Information affichée au client" rows={2} defaultValue={r.infoLivraison} erreur={erreurs.infoLivraison} />
       <h2 className={titre}>Site</h2>
-      <Texte nom="bandeau" libelle="Bandeau en haut du site" aide="Laissez vide pour le retirer." maxLength={120} defaultValue={r.bandeau} erreur={erreurs.bandeau} />
+      <TexteLong nom="bandeau" libelle="Bannière défilante en haut du site" aide="Une ligne par message. Vos promotions en cours s’y ajoutent toutes seules." rows={4} maxLength={400} defaultValue={r.bandeau} erreur={erreurs.bandeau} />
       <Case nom="ouvert" libelle="Site ouvert au public" aide="À cocher quand les produits et les prix sont les vôtres. Le site devient visible sur Google et la mention « Site en préparation » disparaît." defaultChecked={!r.modeDemo} />
       <div className="flex flex-wrap items-center gap-5 border-t border-trait pt-6">
         <button type="submit" disabled={envoi} className="bouton">{envoi ? "Enregistrement…" : "Enregistrer"}</button>

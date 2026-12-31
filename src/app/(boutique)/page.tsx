@@ -10,7 +10,7 @@ import { normaliserTelephone } from "@/lib/whatsapp";
 const ETAPES = [
   ["Choisissez", "Ajoutez vos produits au panier. Aucun compte n’est nécessaire."],
   ["Commandez", "Indiquez votre nom, votre numéro, et choisissez la livraison ou le retrait."],
-  ["Recevez", "La pharmacie vous appelle pour confirmer. Vous payez à la réception."],
+  ["Recevez", "La parapharmacie vous appelle pour confirmer. Vous payez à la réception."],
 ];
 
 export default async function Accueil() {
@@ -25,7 +25,7 @@ export default async function Accueil() {
   const telephone = normaliserTelephone(reglages.telephone);
   const donnees = {
     "@context": "https://schema.org",
-    "@type": "Pharmacy",
+    "@type": "HealthAndBeautyBusiness",
     name: TITRE_SITE,
     url: URL_SITE,
     ...(telephone && { telephone: `+${telephone}` }),
@@ -120,14 +120,14 @@ export default async function Accueil() {
       </section>
 
       {(reglages.adresse || reglages.horaires || reglages.photoAccueil) && (
-        <section className="conteneur mt-20" aria-labelledby="titre-pharmacie">
+        <section className="conteneur mt-20" aria-labelledby="titre-parapharmacie">
           <div className="grid items-center gap-x-14 gap-y-6 lg:grid-cols-2">
             {reglages.photoAccueil && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={`/images/${reglages.photoAccueil}/grande`} alt="La pharmacie Nabd El Atlas" loading="lazy" className="aspect-[3/2] w-full object-cover" />
+              <img src={`/images/${reglages.photoAccueil}/grande`} alt="La parapharmacie Nabd El Atlas" loading="lazy" className="aspect-[3/2] w-full object-cover" />
             )}
             <div>
-              <h2 id="titre-pharmacie" className="text-2xl">Votre pharmacie</h2>
+              <h2 id="titre-parapharmacie" className="text-2xl">Votre parapharmacie</h2>
               {reglages.adresse && <p className="mt-4 whitespace-pre-line">{reglages.adresse}</p>}
               {reglages.horaires && <p className="mt-4 whitespace-pre-line">{reglages.horaires}</p>}
               {reglages.lienMaps && <p className="mt-4"><a href={reglages.lienMaps} target="_blank" rel="noopener" className="lien">Voir l’itinéraire</a></p>}

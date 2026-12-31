@@ -4,6 +4,7 @@ export type Reglages = {
   adresse: string;
   horaires: string;
   lienMaps: string;
+  /** Bannière défilante : une ligne par message. */
   bandeau: string;
   livraisonActive: boolean;
   /** En centimes. null : les frais sont confirmés avec le client. */
@@ -15,7 +16,7 @@ export type Reglages = {
   facebook: string;
   titreAccueil: string;
   texteAccueil: string;
-  /** Photo de la pharmacie affichée sur l'accueil (identifiant d'image, ou vide). */
+  /** Photo de la parapharmacie affichée sur l'accueil (identifiant d'image, ou vide). */
   photoAccueil: string;
   /** Tant qu'il est actif, le site n'est pas proposé aux moteurs de recherche. */
   modeDemo: boolean;
@@ -26,15 +27,15 @@ export const REGLAGES_PAR_DEFAUT: Reglages = {
   adresse: "",
   horaires: "",
   lienMaps: "",
-  bandeau: "Livraison ou retrait à la pharmacie, paiement à la réception",
+  bandeau: "Livraison ou retrait à la parapharmacie\nPaiement à la réception\nUne question ? Nous vous conseillons",
   livraisonActive: true,
   fraisLivraison: null,
   livraisonGratuiteDes: null,
-  infoLivraison: "La pharmacie vous appelle pour confirmer le jour de la livraison.",
+  infoLivraison: "La parapharmacie vous appelle pour confirmer le jour de la livraison.",
   instagram: "",
   facebook: "",
   titreAccueil: "Votre santé, notre priorité.",
-  texteAccueil: "Soins, solaires, bébé, compléments : choisissez vos produits, la pharmacie prépare votre commande.",
+  texteAccueil: "Soins, solaires, bébé, compléments : choisissez vos produits, la parapharmacie prépare votre commande.",
   photoAccueil: "",
   modeDemo: true,
 };

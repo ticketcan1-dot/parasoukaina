@@ -137,7 +137,7 @@ export function PagePanier({ livraisonActive, infoLivraison, telephone, ...tarif
             <button type="submit" disabled={envoi || commandables.length === 0} className="bouton mt-5 w-full">
               {envoi ? "Envoi…" : <>Commander <Arabe>اطلب الآن</Arabe></>}
             </button>
-            <p className="mt-3 text-sm text-doux">Paiement à la réception. La pharmacie vous appelle pour confirmer.</p>
+            <p className="mt-3 text-sm text-doux">Paiement à la réception. La parapharmacie vous appelle pour confirmer.</p>
           </form>
         </div>
       )}

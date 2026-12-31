@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { Bandeau } from "@/components/bandeau";
 import { IconeWhatsApp } from "@/components/icones";
 import { Marque } from "@/components/marque";
 import { MenuMobile, NavigationBureau, type LienNav } from "@/components/navigation";
@@ -9,7 +10,7 @@ import { BoutonPanier } from "@/components/panier/boutons";
 import { PanneauPanier } from "@/components/panier/panneau";
 import { Recherche } from "@/components/recherche";
 import { BESOINS } from "@/lib/besoins";
-import { getRayons, getReglages } from "@/lib/catalogue";
+import { getProduits, getRayons, getReglages } from "@/lib/catalogue";
 import type { Reglages } from "@/lib/reglages";
 import { NOM_ARABE, SLOGAN, TITRE_SITE } from "@/lib/site";
 import { lienWhatsApp } from "@/lib/whatsapp";
@@ -23,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function BoutiqueLayout({ children }: { children: React.ReactNode }) {
-  const [rayons, reglages] = await Promise.all([getRayons(), getReglages()]);
+  const [rayons, reglages, promotions] = await Promise.all([getRayons(), getReglages(), getProduits({ type: "promotions" })]);
   const liensRayons: LienNav[] = rayons.map((r) => ({ href: `/rayon/${r.slug}`, nom: r.nom }));
   const liens = [...liensRayons, { href: "/promotions", nom: "Promotions" }, { href: "/marques", nom: "Marques" }];
   const whatsapp = lienWhatsApp(reglages.telephone);
@@ -33,9 +34,7 @@ export default async function BoutiqueLayout({ children }: { children: React.Rea
         Aller au contenu
       </a>
       <DegradesPackshot />
-      {reglages.bandeau && (
-        <p className="bg-vert px-5 py-2 text-center text-xs font-semibold text-white">{reglages.bandeau}</p>
-      )}
+      <Bandeau messages={reglages.bandeau.split("\n")} promotions={promotions} />
       <header className="sticky top-0 z-20 border-b border-trait bg-white">
         <div className="conteneur flex items-center gap-x-2 py-2.5 lg:gap-x-10 lg:py-3">
           <MenuMobile liens={liens} lienWhatsApp={whatsapp} />
@@ -95,7 +94,7 @@ function PiedDePage({ rayons, reglages, whatsapp }: { rayons: LienNav[]; reglage
           </ul>
         </nav>
         <div className="col-span-2 sm:col-span-1">
-          <h2 className="text-base">La pharmacie</h2>
+          <h2 className="text-base">La parapharmacie</h2>
           <ul className={liste}>
             {whatsapp && <li><a href={whatsapp} target="_blank" rel="noopener" className={lien}>WhatsApp : {reglages.telephone}</a></li>}
             {reglages.adresse && <li className="whitespace-pre-line py-1.5">{reglages.adresse}</li>}

@@ -424,13 +424,24 @@
   }
 }
 
-/* Hors calque, pour passer après les classes posées par components/visuel.tsx. */
-/* Une vraie photo garde son fond : le décor ne doit pas se voir à travers. */
+/* Hors calque, pour passer après les classes posées par components/visuel.tsx. Le décor ne doit pas se voir à travers la photo. */
 .scene img.packshot {
   width: auto;
   max-width: 82%;
-  height: auto;
-  max-height: 92%;
-  background: var(--color-white);
+  height: 92%;
   mix-blend-mode: normal;
+}
+
+/* Bannière d'annonces : s'arrête quand on la lit ou qu'on la parcourt au clavier. */
+.defilement > div {
+  animation: defiler 60s linear infinite;
+}
+.defilement:hover > div,
+.defilement:focus-within > div {
+  animation-play-state: paused;
+}
+@keyframes defiler {
+  to {
+    transform: translateX(-50%);
+  }
 }

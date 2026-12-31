@@ -1,5 +1,5 @@
 -- =====================================================================
---  Pharmacie Nabd El Atlas : installation de la base Supabase
+--  Parapharmacie Nabd El Atlas : installation de la base Supabase
 --  À coller en entier dans Supabase > SQL Editor > New query > Run.
 --  Le fichier peut être relancé sans risque : rien n'est effacé.
 -- =====================================================================
@@ -216,7 +216,7 @@ begin
   if (select count(*) from public.tentatives where cle = 'tel:' || v_cle and cree_le > now() - interval '1 hour') >= 6
     or (visiteur <> '' and (select count(*) from public.tentatives where cle = 'ip:' || left(visiteur, 64) and cree_le > now() - interval '1 hour') >= 20)
   then
-    return '{"ok":false,"erreurs":{"lignes":"Trop de commandes à la suite. Réessayez dans une heure ou appelez la pharmacie."}}';
+    return '{"ok":false,"erreurs":{"lignes":"Trop de commandes à la suite. Réessayez dans une heure ou appelez la parapharmacie."}}';
   end if;
 
   -- Toujours dans le même ordre : deux commandes simultanées ne peuvent pas se bloquer.
