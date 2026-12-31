@@ -1,0 +1,436 @@
+@import "tailwindcss";
+
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  /* Vert profond du logo : titres, boutons, liens. */
+  --color-vert: #0b5226;
+  --color-vert-fonce: #063a19;
+  /* Fond des zones mises en avant. */
+  --color-brume: #f2f7ec;
+  /* Chant de l'étagère et traits. */
+  --color-tablette: #cfe0c4;
+  --color-trait: #e2eadb;
+  /* Vert vif et soleil du logo. */
+  --color-feuille: #4b9a1f;
+  --color-feuille-texte: #3a7d16;
+  --color-soleil: #f2b266;
+  --color-encre: #222b25;
+  --color-doux: #59685e;
+  /* Or du logo, assombri pour rester lisible : réservé aux promotions. */
+  --color-or: #846009;
+  --color-erreur: #a3291f;
+
+  --font-titre: var(--font-montserrat), var(--font-mulish), sans-serif;
+  --font-arabe: var(--font-cairo), "Geeza Pro", sans-serif;
+  --font-sans: var(--font-mulish), var(--font-cairo), ui-sans-serif, system-ui, sans-serif;
+
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.4;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.5;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.6;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.45;
+  --text-xl: 1.5rem;
+  --text-xl--line-height: 1.3;
+  --text-2xl: 1.9375rem;
+  --text-2xl--line-height: 1.2;
+  --text-3xl: 2.5rem;
+  --text-3xl--line-height: 1.12;
+  --text-4xl: 3.375rem;
+  --text-4xl--line-height: 1.06;
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 6rem;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--color-white);
+    color: var(--color-encre);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    font-variant-numeric: lining-nums;
+  }
+  h1,
+  h2,
+  h3 {
+    color: var(--color-vert);
+    font-family: var(--font-titre);
+    font-weight: 700;
+    letter-spacing: -0.022em;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  button,
+  select,
+  summary,
+  label[for] {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-vert);
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+}
+
+@layer components {
+  .conteneur {
+    width: 100%;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+  @media (min-width: 64rem) {
+    .conteneur {
+      padding-inline: 2.5rem;
+    }
+  }
+
+  .bouton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    min-height: 3rem;
+    padding: 0.625rem 1.5rem;
+    border-radius: 0.5rem;
+    background: var(--color-vert);
+    color: var(--color-white);
+    font-size: var(--text-base);
+    font-weight: 700;
+    text-align: center;
+    transition: background-color 120ms;
+  }
+  .bouton:hover {
+    background: var(--color-vert-fonce);
+  }
+  .bouton:disabled {
+    background: var(--color-trait);
+    color: var(--color-doux);
+    cursor: not-allowed;
+  }
+  .bouton-clair {
+    background: var(--color-white);
+    color: var(--color-vert);
+    box-shadow: inset 0 0 0 1.5px var(--color-vert);
+  }
+  .bouton-clair:hover {
+    background: var(--color-brume);
+  }
+
+  .lien {
+    color: var(--color-vert);
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+  }
+  .lien:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  .champ {
+    display: block;
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.625rem 0.875rem;
+    border: 1px solid #9fb1a2;
+    border-radius: 0.5rem;
+    background: var(--color-white);
+    color: var(--color-encre);
+    /* 16px au minimum : évite le zoom automatique sur iPhone. */
+    font-size: 1rem;
+  }
+  .champ:focus-visible {
+    border-color: var(--color-vert);
+    border-radius: 0.5rem;
+    outline-offset: 0;
+  }
+  .champ::-webkit-search-cancel-button {
+    display: none;
+  }
+  .champ[aria-invalid="true"] {
+    border-color: var(--color-erreur);
+  }
+
+  /*
+   * L'étagère : les produits sont posés sur une tablette continue,
+   * leur étiquette est juste en dessous.
+   */
+  .etagere {
+    display: grid;
+    grid-template-columns: repeat(var(--colonnes, 2), minmax(0, 1fr));
+    row-gap: 2.75rem;
+    overflow: hidden;
+  }
+  .etagere > li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+  .rayonnage {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    height: 13rem;
+    padding-top: 1rem;
+    border-bottom: 0.625rem solid var(--color-tablette);
+  }
+  /* Prolonge la tablette jusqu'au bord quand la dernière rangée n'est pas pleine. */
+  .etagere > li:last-child .rayonnage::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 100%;
+    width: 100vw;
+    height: 0.625rem;
+    background: var(--color-tablette);
+  }
+  .packshot {
+    display: block;
+    height: 100%;
+    width: 100%;
+    object-fit: contain;
+    object-position: bottom;
+  }
+
+  @media (min-width: 48rem) {
+    .etagere {
+      --colonnes: 3;
+    }
+    .rayonnage {
+      height: 16rem;
+    }
+  }
+  @media (min-width: 64rem) {
+    .etagere {
+      --colonnes: 4;
+    }
+  }
+
+  dialog.panneau {
+    --depart: 100%;
+    position: fixed;
+    inset: 0 0 0 auto;
+    margin: 0;
+    width: min(27rem, 100vw);
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    background: var(--color-white);
+    color: var(--color-encre);
+    overscroll-behavior: contain;
+  }
+  dialog.panneau.gauche {
+    --depart: -100%;
+    inset: 0 auto 0 0;
+  }
+  dialog.panneau::backdrop {
+    background: rgb(2 40 14 / 0.4);
+  }
+  dialog.panneau[open] {
+    animation: glisser 180ms ease-out;
+  }
+  @keyframes glisser {
+    from {
+      translate: var(--depart) 0;
+    }
+  }
+}
+
+/* Vitrine de l'accueil : la même étagère, sur fond vert pâle et sur toute la largeur. */
+@layer components {
+  .vitrine {
+    overflow: hidden;
+  }
+  .vitrine .rayonnage {
+    height: 15rem;
+    background: var(--color-brume);
+  }
+  .vitrine .etagere {
+    overflow: visible;
+  }
+  .vitrine .etagere > li:first-child .rayonnage::before,
+  .vitrine .etagere > li:last-child .rayonnage::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: -0.625rem;
+    left: auto;
+    width: 100vw;
+    height: auto;
+    background: linear-gradient(var(--color-tablette) 0 0) bottom / 100% 0.625rem no-repeat var(--color-brume);
+  }
+  .vitrine .etagere > li:first-child .rayonnage::before {
+    right: 100%;
+  }
+  .vitrine .etagere > li:last-child .rayonnage::after {
+    left: 100%;
+  }
+  /* Sur téléphone, la vitrine défile du bout du doigt. */
+  @media (max-width: 63.99rem) {
+    .vitrine .conteneur:has(> .etagere) {
+      padding-inline: 0;
+    }
+    .vitrine .etagere {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x proximity;
+      scrollbar-width: none;
+    }
+    .vitrine .etagere > li {
+      flex: 0 0 min(42vw, 13rem);
+      scroll-snap-align: start;
+    }
+    .vitrine .etagere > li .rayonnage::before,
+    .vitrine .etagere > li .rayonnage::after {
+      display: none;
+    }
+  }
+  @media (min-width: 64rem) {
+    .vitrine .etagere {
+      --colonnes: 5;
+    }
+    .vitrine .rayonnage {
+      height: 19rem;
+    }
+  }
+}
+
+/* Le décor de l'accueil (components/panorama.tsx). */
+@layer components {
+  .vitrine .scene {
+    position: relative;
+    isolation: isolate;
+    background: var(--color-brume);
+  }
+  .vitrine .scene .rayonnage {
+    background: none;
+  }
+  .vitrine .scene .etagere > li:first-child .rayonnage::before,
+  .vitrine .scene .etagere > li:last-child .rayonnage::after {
+    background: linear-gradient(var(--color-tablette) 0 0) bottom / 100% 0.625rem no-repeat;
+  }
+  /* Sous la tablette, les étiquettes reposent sur du blanc. */
+  .vitrine .scene::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: var(--tablette) 0 0;
+    background: var(--color-white);
+  }
+  .vitrine {
+    --tablette: 15rem;
+  }
+  .panorama {
+    position: absolute;
+    z-index: -1;
+    inset: -3rem 0 auto;
+    height: calc(var(--tablette) + 2.4rem);
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .panorama svg {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: max(100%, 60rem);
+    height: 88%;
+  }
+  .panorama .soleil {
+    position: absolute;
+    left: max(53%, 30rem);
+    bottom: 34%;
+    width: 9rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 35%, #f9d3a0, var(--color-soleil));
+    animation: lever 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .pouls {
+    fill: none;
+    stroke: var(--color-feuille);
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    animation: pouls 2.6s 0.15s cubic-bezier(0.5, 0, 0.25, 1) both;
+  }
+  .vitrine .packshot {
+    animation: poser 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .vitrine li:nth-child(2) .packshot {
+    animation-delay: 90ms;
+  }
+  .vitrine li:nth-child(3) .packshot {
+    animation-delay: 180ms;
+  }
+  .vitrine li:nth-child(4) .packshot {
+    animation-delay: 270ms;
+  }
+  .vitrine li:nth-child(n + 5) .packshot {
+    animation-delay: 360ms;
+  }
+  @media (min-width: 64rem) {
+    .vitrine {
+      --tablette: 19rem;
+    }
+    .panorama {
+      inset: -9rem 0 auto;
+      height: calc(var(--tablette) + 8.4rem);
+    }
+    .panorama .soleil {
+      width: 13rem;
+      bottom: 40%;
+    }
+  }
+  /* Sur téléphone, le soleil se lève derrière les produits visibles. */
+  @media (max-width: 63.99rem) {
+    .panorama svg {
+      left: -22rem;
+      width: 62rem;
+    }
+    .panorama .soleil {
+      left: 46%;
+    }
+  }
+  @keyframes lever {
+    from {
+      transform: translateY(6rem);
+      opacity: 0;
+    }
+  }
+  @keyframes pouls {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+  @keyframes poser {
+    from {
+      transform: translateY(-1.25rem);
+      opacity: 0;
+    }
+  }
+}
+
+/* Hors calque, pour passer après les classes posées par components/visuel.tsx. */
+/* Une vraie photo garde son fond : le décor ne doit pas se voir à travers. */
+.scene img.packshot {
+  width: auto;
+  max-width: 82%;
+  height: auto;
+  max-height: 92%;
+  background: var(--color-white);
+  mix-blend-mode: normal;
+}
