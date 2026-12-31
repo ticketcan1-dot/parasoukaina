@@ -84,7 +84,7 @@ function Filtres({ produits, onglets, ordreOnglets, filtreMarque = true }: Props
     <>
       <div className="mb-6 border-b border-trait sm:mb-8">
         {choixOnglets.length > 1 && (
-          <div role="group" aria-label="Filtrer par type" className="-mx-5 flex gap-5 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:px-0">
+          <div role="group" aria-label="Filtrer par type" className="-mx-5 flex gap-5 overflow-x-auto overflow-y-hidden px-5 [scrollbar-width:none] sm:mx-0 sm:px-0">
             {["", ...choixOnglets].map((nom) => (
               <button key={nom} type="button" aria-pressed={onglet === nom} onClick={() => regler("type", nom)} className={classeOnglet(onglet === nom)}>
                 {nom || "Tout"}

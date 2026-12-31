@@ -44,7 +44,7 @@ export default async function Page({ searchParams }: PageProps<"/admin/commandes
           {liste.length} commande{liste.length > 1 ? "s" : ""} pour « {q} ». <Link href="/admin/commandes" className="lien">Tout afficher</Link>
         </p>
       ) : (
-        <nav aria-label="État des commandes" className="mt-4 flex gap-5 overflow-x-auto border-b border-trait [scrollbar-width:none]">
+        <nav aria-label="État des commandes" className="mt-4 flex gap-5 overflow-x-auto overflow-y-hidden border-b border-trait [scrollbar-width:none]">
           {STATUTS.map((s) => (
             <Link key={s} href={`/admin/commandes?statut=${s}`} aria-current={s === statut ? "page" : undefined} className={`inline-flex min-h-11 items-center whitespace-nowrap border-b-2 text-sm font-bold ${s === statut ? "border-vert text-vert" : "border-transparent text-doux hover:text-encre"}`}>
               {LIBELLES_STATUT[s]} ({nombre(s)})

@@ -283,7 +283,9 @@
     }
     .vitrine .etagere {
       display: flex;
-      overflow-x: auto;
+      /* Sans « hidden », un pixel de trop en hauteur suffit à retenir le doigt et à bloquer la page. */
+      overflow: auto hidden;
+      overscroll-behavior-x: contain;
       scroll-snap-type: x proximity;
       scrollbar-width: none;
     }
@@ -432,13 +434,17 @@
   mix-blend-mode: normal;
 }
 
-/* Bannière d'annonces : s'arrête quand on la lit ou qu'on la parcourt au clavier. */
+/* Bannière d'annonces : s'arrête sous la souris ou au clavier, jamais au toucher (le survol y resterait collé). */
 .defilement > div {
   animation: defiler 60s linear infinite;
 }
-.defilement:hover > div,
-.defilement:focus-within > div {
+.defilement:has(:focus-visible) > div {
   animation-play-state: paused;
+}
+@media (hover: hover) and (pointer: fine) {
+  .defilement:hover > div {
+    animation-play-state: paused;
+  }
 }
 @keyframes defiler {
   to {

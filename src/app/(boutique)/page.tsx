@@ -53,7 +53,7 @@ export default async function Accueil() {
 
       <section className="conteneur mt-16 lg:mt-20" aria-labelledby="titre-rayons">
         <h2 id="titre-rayons" className="text-2xl">Nos rayons</h2>
-        <ul className="-mx-5 mt-5 flex snap-x scroll-px-5 gap-3 overflow-x-auto px-5 [scrollbar-width:none] lg:mx-0 lg:grid lg:grid-cols-7 lg:gap-4 lg:px-0">
+        <ul className="-mx-5 mt-5 flex snap-x scroll-px-5 gap-3 overflow-x-auto overflow-y-hidden px-5 [scrollbar-width:none] lg:mx-0 lg:grid lg:grid-cols-7 lg:gap-4 lg:px-0">
           {rayons.map((r) => {
             const produit = tous.find((p) => p.rayonSlug === r.slug);
             return (

@@ -23,7 +23,7 @@ export function NavigationAdmin() {
     document.querySelectorAll('nav [aria-current="page"]').forEach((lien) => lien.scrollIntoView({ inline: "center", block: "nearest" }));
   }, [chemin, recherche]);
   return (
-    <nav aria-label="Gestion" className="conteneur overflow-x-auto [scrollbar-width:none]">
+    <nav aria-label="Gestion" className="conteneur overflow-x-auto overflow-y-hidden [scrollbar-width:none]">
       <ul className="flex gap-6 text-[0.9375rem] lg:gap-8">
         {LIENS.map(({ href, nom }) => {
           const actif = href === "/admin" ? chemin === href : chemin.startsWith(href);
